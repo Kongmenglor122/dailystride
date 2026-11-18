@@ -34,3 +34,11 @@ class UserResponse(BaseModel):
         alias_generator=to_camel,
         populate_by_name=True,
     )
+
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
+class TokenResponse(BaseModel):
+    token_type: str = "bearer"
+    access_token: str
