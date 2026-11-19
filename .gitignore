@@ -22,3 +22,6 @@ out/
 # macOS
 .DS_Store
 .vscode/
+
+# Github
+.github/

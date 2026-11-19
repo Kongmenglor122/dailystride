@@ -5,6 +5,7 @@ from pydantic.alias_generators import to_camel
 
 
 
+
 class UserCreate(BaseModel):
     display_name: str 
     email: EmailStr = Field(max_length=320)
