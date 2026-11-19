@@ -24,7 +24,7 @@ class UserCreate(BaseModel):
 class UserResponse(BaseModel):
     id: UUID
     created_at: datetime
-    updated_at: datetime
+    updated_at: datetime | None
 
     display_name: str
     email: EmailStr
@@ -43,3 +43,9 @@ class UserLogin(BaseModel):
 class TokenResponse(BaseModel):
     token_type: str = "bearer"
     access_token: str
+
+class UserUpdate(BaseModel):
+    display_name: str | None = Field(default=None, max_length=100)
+    timezone: str | None = None
+
+    model_config = ConfigDict(extra="forbid")

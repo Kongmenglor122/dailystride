@@ -1,6 +1,6 @@
 from fastapi import FastAPI
 from app.core.config import settings
-from app.api.v1.routers import auth
+from app.api.v1.routers import auth, users
 
 app = FastAPI(
     title=settings.app_name,
@@ -13,3 +13,4 @@ def check_liveness():
     return {"status": "ok"}
 
 app.include_router(auth.router, prefix="/api/v1")
+app.include_router(users.router, prefix="/api/v1")

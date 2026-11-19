@@ -18,7 +18,6 @@ def get_current_user(
     if credentials is None:
         raise HTTPException(status_code=401, detail="Invalid or missing access token.", headers={"WWW-Authenticate": "Bearer"})
 
-
     try:
        payload = jwt.decode(credentials.credentials, settings.jwt_secret_key, algorithms=["HS256"], options={"require": ["exp", "sub"]})
 

@@ -85,23 +85,111 @@ def login_user(body: UserLogin, db: Session = Depends(get_db)):
 
     return TokenResponse(access_token=access_token)
 
+# @router.post("/verify-email")
+# def verify_email(
+#     body: EmailVerificationRequest,
+#     db: Session = Depends(get_db),
+# ):
+#     challenge = db.get(
+#         EmailVerification,
+#         body.challenge_id,
+#         with_for_update=True,
+#     )
+
+#     if challenge is None:
+#         raise HTTPException(
+#             status_code=400,
+#             detail="Invalid verification challenge.",
+#         )
+    
+#     now = datetime.now(timezone.utc)
+
+#     if challenge.consumed_at is not None:
+#         raise HTTPException(
+#             status_code=400,
+#             detail="Verification code has already been used.",
+#         )
+
+#     if challenge.expires_at <= now:
+#         raise HTTPException(
+#             status_code=400,
+#             detail="Verification code has expired.",
+#         )
+
+#     if challenge.attempt_count >= 5:
+#         raise HTTPException(
+#             status_code=429,
+#             detail="Too many verification attempts. Request a new code.",
+#         )
+
+#     code_matches = verify_verification_code(
+#         challenge.id,
+#         body.code,
+#         challenge.code_digest,
+#     )
+
+#     if not code_matches:
+#         challenge.attempt_count += 1
+#         db.commit()
+
+#         raise HTTPException(
+#             status_code=400,
+#             detail="Invalid verification code.",
+#         )
+
+#     user = db.get(User, challenge.user_id)
+
+#     if user is None:
+#         raise HTTPException(
+#             status_code=400,
+#             detail="Invalid verification challenge.",
+#         )
+
+#     if user.email_verified_at is None:
+#         user.email_verified_at = now
+
+#     challenge.consumed_at = now
+#     db.commit()
+
+#     return {"message": "Email verified successfully."}
+
 @router.post("/verify-email")
 def verify_email(
     body: EmailVerificationRequest,
     db: Session = Depends(get_db),
 ):
-    challenge = db.get(
-        EmailVerification,
-        body.challenge_id,
-        with_for_update=True,
+    email = str(body.email).lower()
+
+    # Find the user by email.
+    statement = select(User).where(User.email == email)
+    user = db.scalars(statement).first()
+
+    if user is None:
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid email or verification code.",
+        )
+
+    # Find and lock the user's latest challenge.
+    statement = (
+        select(EmailVerification)
+        .where(EmailVerification.user_id == user.id)
+        .order_by(
+            EmailVerification.created_at.desc(),
+            EmailVerification.id.desc(),
+        )
+        .limit(1)
+        .with_for_update()
     )
+
+    challenge = db.scalars(statement).first()
 
     if challenge is None:
         raise HTTPException(
             status_code=400,
-            detail="Invalid verification challenge.",
+            detail="Invalid email or verification code.",
         )
-    
+
     now = datetime.now(timezone.utc)
 
     if challenge.consumed_at is not None:
@@ -134,15 +222,7 @@ def verify_email(
 
         raise HTTPException(
             status_code=400,
-            detail="Invalid verification code.",
-        )
-
-    user = db.get(User, challenge.user_id)
-
-    if user is None:
-        raise HTTPException(
-            status_code=400,
-            detail="Invalid verification challenge.",
+            detail="Invalid email or verification code.",
         )
 
     if user.email_verified_at is None:
