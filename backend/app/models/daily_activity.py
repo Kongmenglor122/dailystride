@@ -38,3 +38,29 @@ class DailyActivity(RecordMixin, Base):
             name="ck_daily_activities_calories_nonnegative",
         ),
     )
+
+class HourlySteps(RecordMixin, Base):
+    __tablename__ = "hourly_steps"
+
+    user_id: Mapped[UUID] = mapped_column(
+        Uuid(as_uuid=True),
+        ForeignKey("users.id"),
+        nullable=False,
+    )
+    hour_start: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        nullable=False,
+    )
+    steps: Mapped[int] = mapped_column(Integer, nullable=False)
+
+    __table_args__ = (
+        UniqueConstraint(
+            "user_id",
+            "hour_start",
+            name="uq_hourly_steps_user_hour",
+        ),
+        CheckConstraint(
+            "steps >= 0",
+            name="ck_hourly_steps_steps_nonnegative",
+        ),
+    )

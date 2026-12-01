@@ -19,6 +19,7 @@ def get_me(current_user: User = Depends(get_current_user)):
 
 @router.patch("/me", response_model=UserResponse)
 def update_me(body: UserUpdate, user = Depends(get_current_user), db: Session = Depends(get_db)):
+
     update_values = body.model_dump(exclude_unset=True)
 
     if "display_name" in update_values:
